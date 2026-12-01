@@ -2,22 +2,34 @@ import type { User } from '@supabase/supabase-js';
 import { db } from '@/lib/supabase';
 import { emit } from '@/lib/bus';
 import router from '@/router';
-import { session } from '@/stores/session';
+import { session, markAuthReady } from '@/stores/session';
 import { names, refreshProfiles } from '@/stores/directory';
 import { refreshTitles } from '@/stores/titles';
 import { loadChats, resetChats } from '@/stores/chats';
 import { loadFriends, resetFriends } from '@/stores/friends';
 import { startRealtime, stopRealtime } from '@/services/realtime';
 import { clearDelivered, initNotifications, recheckNotifyPermission } from '@/services/notify';
-import { clearPushState, removeCurrentPushToken } from '@/services/push';
+import { clearPushState, removeCurrentPushToken, installPushListeners } from '@/services/push';
 import { flushPendingRoute } from '@/services/navigation';
 import { installBackButton } from '@/services/backButton';
 import { migrateLocalMutes } from '@/services/chatApi';
 let currentId: string | null = null;
 export async function initApp(): Promise<void> {
     installBackButton();
-    const { data } = await db.auth.getSession();
-    await handleSession(data.session?.user ?? null);
+    installPushListeners();
+    try {
+        const restored = await Promise.race([
+            db.auth.getSession(),
+            new Promise<{ data: { session: null } }>(resolve => window.setTimeout(() => resolve({ data: { session: null } }), 3500)),
+        ]);
+        await handleSession(restored.data.session?.user ?? null);
+    }
+    catch (e) {
+        console.warn('恢复会话失败：', e);
+    }
+    finally {
+        markAuthReady();
+    }
     db.auth.onAuthStateChange((_event, s) => {
         window.setTimeout(() => {
             void handleSession(s?.user ?? null);

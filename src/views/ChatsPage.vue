@@ -91,7 +91,7 @@
 
       
       <ion-list v-if="!searchMode && sortedChats.length">
-        <ion-item v-for="c in sortedChats" :key="c.id" button :detail="false" lines="none" class="row" @click="openChat(c.id)">
+        <ion-item v-for="c in sortedChats" :key="c.id" button :detail="false" lines="none" class="row tap-soft" @click="openChat(c.id)">
           <Avatar slot="start" :name="chatTitle(c)" :size="56" :src="chatAvatar(c)" />
           <ion-label>
             <h2>
@@ -219,6 +219,7 @@ import type { Chat } from '@/stores/chats';
 import { friendState, loadFriends } from '@/stores/friends';
 import { nameOf, avatarOf } from '@/stores/directory';
 import { myId } from '@/stores/session';
+import { impact, success, tap } from '@/lib/tactile';
 import { db } from '@/lib/supabase';
 import { ensureTitles, titleOf, titleStyle, nameStyle, loadMyTitles } from '@/stores/titles';
 import type { OwnedTitle } from '@/stores/titles';
@@ -406,10 +407,12 @@ async function doGrant(): Promise<void> {
     grantOpen.value = false;
     grantId.value = '';
     grantText.value = '';
+    void success();
     void showToast('称号已授予，TA 在「我的 → 外观」里可以选择显示');
 }
 const plusPos = ref<Record<string, string>>({});
 function openPlus(ev: Event): void {
+  void impact('light');
     const el = ev.currentTarget as HTMLElement | null;
     const r = el?.getBoundingClientRect();
     if (r)
@@ -420,6 +423,7 @@ function menuCreateGroup(): void { plusOpen.value = false; groupOpen.value = tru
 function menuAddFriend(): void { plusOpen.value = false; void router.push('/tabs/friends'); }
 const creating = ref(false);
 function openChat(id: string): void {
+  void tap();
     goChat(id);
 }
 function chatAvatar(c: Chat): string | null {
@@ -527,6 +531,7 @@ const groups = computed(() => {
 const detailChat = computed(() => (detailCid.value ? getChat(detailCid.value) : null));
 const detailHits = computed(() => (hits.value ?? []).filter(h => h.conversation_id === detailCid.value));
 function openDetail(cid: string): void {
+  void tap();
     detailCid.value = cid;
 }
 const parts = (body: string) => highlightParts(makeSnippet(body, lastKw.value), lastKw.value);

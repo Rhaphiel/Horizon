@@ -72,7 +72,7 @@
           </ion-button>
         </ion-input>
 
-        <ion-button expand="block" size="large" :disabled="busy" @click="submit">{{ mode === 'login' ? '登录' : (regStep === 'code' ? '验证并完成注册' : '发送验证码并注册') }}</ion-button>
+        <ion-button expand="block" size="large" class="tap" :disabled="busy" @click="submit">{{ mode === 'login' ? '登录' : (regStep === 'code' ? '验证并完成注册' : '发送验证码并注册') }}</ion-button>
         <button v-if="mode === 'login'" class="link" type="button" @click="forgot">忘记密码？</button>
         <p v-if="msg" :class="['msg', { ok: msgOk }]">{{ msg }}</p>
       </div>
@@ -84,6 +84,7 @@
 import { IonPage, IonContent, IonSegment, IonSegmentButton, IonLabel, IonInput, IonButton, IonIcon, alertController } from '@ionic/vue';
 import { eye, eyeOff } from 'ionicons/icons';
 import { db } from '@/lib/supabase';
+import { impact } from '@/lib/tactile';
 import { friendlyAuthError } from '@/lib/errors';
 import { isUsernameOk } from '@/lib/username';
 const mode = ref<'login' | 'register'>('login');

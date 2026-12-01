@@ -31,7 +31,7 @@
           <ion-item v-for="u in results" :key="u.id">
             <Avatar slot="start" :name="u.username" :size="44" :src="avatarOf(u.id)" />
             <ion-label>{{ u.username }}<span v-if="relationText(u.id)" class="sub">（{{ relationText(u.id) }}）</span></ion-label>
-            <ion-button v-if="!friendState.relations[u.id]" slot="end" size="small" fill="outline" @click="add(u.id)">添加</ion-button>
+            <ion-button v-if="!friendState.relations[u.id]" slot="end" size="small" fill="outline" class="tap" @click="add(u.id)">添加</ion-button>
             <ion-button v-else-if="friendState.relations[u.id].status === 'accepted'" slot="end" size="small" fill="clear" disabled>已是好友</ion-button>
             <ion-button v-else-if="friendState.relations[u.id].incoming" slot="end" size="small" fill="outline" @click="accept(friendState.relations[u.id].rowId)">同意</ion-button>
           </ion-item>
@@ -55,7 +55,7 @@
               <span class="nm" :style="nameStyle(titleOf(f.id))">{{ f.name }}</span>
               <span v-if="titleOf(f.id)" class="ttl" :style="titleStyle(titleOf(f.id)!)">{{ titleOf(f.id)!.text }}</span>
             </ion-label>
-            <ion-button slot="end" size="small" fill="outline" @click="accept(f.rowId)">同意</ion-button>
+            <ion-button slot="end" size="small" fill="outline" class="tap" @click="accept(f.rowId)">同意</ion-button>
             <ion-button slot="end" size="small" fill="clear" @click="remove(f.rowId)">拒绝</ion-button>
           </ion-item>
           <ion-item v-if="!friendState.incoming.length" lines="none"><ion-label color="medium">暂无</ion-label></ion-item>
@@ -78,7 +78,7 @@
             </ion-label>
             
             
-            <ion-button slot="end" size="small" fill="clear" color="danger" @click="removeFriend(f)">删除</ion-button>
+            <ion-button slot="end" size="small" fill="clear" color="danger" class="tap" @click="removeFriend(f)">删除</ion-button>
           </ion-item>
           <ion-item v-if="!friendState.friends.length" lines="none"><ion-label color="medium">还没有好友，先搜索添加吧</ion-label></ion-item>
         </ion-list>
@@ -117,6 +117,7 @@ import { avatarOf, ensureAvatars } from '@/stores/directory';
 import { ensureTitles, titleOf, titleStyle, nameStyle } from '@/stores/titles';
 import { confirmDialog, showToast } from '@/lib/toast';
 import { db } from '@/lib/supabase';
+import { success, warn } from '@/lib/tactile';
 import { myId } from '@/stores/session';
 const q = ref('');
 const emptySearchText = computed(() => (/^[0-9]{5,}$/.test(q.value.trim())

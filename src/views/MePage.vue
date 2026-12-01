@@ -27,15 +27,15 @@
       </section>
 
       <div class="acts">
-        <button type="button" @click="pick">
+        <button type="button" class="tap-soft" @click="pick">
           <ion-icon :icon="cameraOutline" />
           <span>设置照片</span>
         </button>
-        <button type="button" @click="openRename">
+        <button type="button" class="tap-soft" @click="openRename">
           <ion-icon :icon="pencilOutline" />
           <span>编辑信息</span>
         </button>
-        <button type="button" @click="settingsOpen = true">
+        <button type="button" class="tap-soft" @click="settingsOpen = true">
           <ion-icon :icon="settingsOutline" />
           <span>设置</span>
         </button>
@@ -54,13 +54,13 @@
             </div>
 
             <p class="sec">个人资料</p>
-            <button class="item" type="button" @click="appearanceOpen = true">
+            <button class="item tap-soft" type="button" @click="appearanceOpen = true">
               <ion-icon :icon="colorPaletteOutline" />
               <span class="grow">外观</span>
               <span class="val">主题 · 背景</span>
               <ion-icon class="chev" :icon="chevronForwardOutline" />
             </button>
-            <button v-if="horizonId === 100001" class="item" type="button" @click="overviewOpen = true">
+            <button v-if="horizonId === 100001" class="item tap-soft" type="button" @click="overviewOpen = true">
               <ion-icon :icon="albumsOutline" />
               <span class="grow">账号数据一览</span>
               <span class="val">仅 100001</span>
@@ -80,7 +80,7 @@
             </div>
 
             <p class="sec">隐私与安全</p>
-            <button class="item" type="button" @click="privacyOpen = true">
+            <button class="item tap-soft" type="button" @click="privacyOpen = true">
               <ion-icon :icon="lockClosedOutline" />
               <span class="grow">账号与隐私</span>
               <span class="val">{{ idSearchable ? 'ID 可被搜索' : 'ID 已隐藏' }}</span>
@@ -89,17 +89,23 @@
 
             <p class="sec">关于</p>
             <div class="item static">
+              <ion-icon :icon="phonePortraitOutline" />
+              <span class="grow">震动反馈</span>
+              <span class="ctl"><ion-toggle :checked="hapticsOn" @ionChange="onToggleHaptics" /></span>
+            </div>
+
+            <div class="item static">
               <ion-icon :icon="informationCircleOutline" />
               <span class="grow">版本</span>
               <span class="val">v{{ APP_VERSION }}</span>
             </div>
 
             <div class="danger-zone">
-              <button class="item danger" type="button" @click="onLogout">
+              <button class="item danger tap-soft" type="button" @click="onLogout">
                 <ion-icon :icon="logOutOutline" />
                 <span class="grow">退出登录</span>
               </button>
-              <button class="item danger" type="button" @click="deleteAccount">
+              <button class="item danger tap-soft" type="button" @click="deleteAccount">
                 <ion-icon :icon="trashOutline" />
                 <span class="grow">注销账号</span>
               </button>
@@ -120,7 +126,7 @@
               <span class="grow">允许通过 ID 找到我</span>
               <span class="ctl"><ion-toggle :checked="idSearchable" @ionChange="onToggleIdSearch" /></span>
             </div>
-            <p class="tip">关闭后，别人用 HorizonID 搜不到你，但已有的好友关系不受影响。</p>
+            <p class="tip">关闭后，其他人将无法通过 HorizonID 搜索到您</p>
 
             <button class="item" type="button" @click="resetPassword">
               <ion-icon :icon="keyOutline" />
@@ -143,7 +149,7 @@
 
 <script setup lang="ts">import { onMounted, ref } from 'vue';
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonToggle, IonIcon, alertController, } from '@ionic/vue';
-import { albumsOutline, cameraOutline, chevronForwardOutline, cloudDownloadOutline, colorPaletteOutline, copyOutline, informationCircleOutline, keyOutline, lockClosedOutline, logOutOutline, notificationsOutline, pencilOutline, personCircleOutline, searchOutline, settingsOutline, trashOutline, } from 'ionicons/icons';
+import { albumsOutline, cameraOutline, chevronForwardOutline, cloudDownloadOutline, colorPaletteOutline, copyOutline, informationCircleOutline, keyOutline, lockClosedOutline, logOutOutline, notificationsOutline, pencilOutline, personCircleOutline, phonePortraitOutline, searchOutline, settingsOutline, trashOutline, } from 'ionicons/icons';
 import Avatar from '@/components/Avatar.vue';
 import AvatarCropper from '@/components/AvatarCropper.vue';
 import AppearanceModal from '@/components/AppearanceModal.vue';
@@ -158,6 +164,7 @@ import { logout } from '@/services/lifecycle';
 import { confirmDialog, showToast } from '@/lib/toast';
 import { isUsernameOk } from '@/lib/username';
 import { db } from '@/lib/supabase';
+import { impact, success, tap, warn } from '@/lib/tactile';
 import { ensureTitles, titleOf, titleStyle } from '@/stores/titles';
 import { computed } from 'vue';
 const appearanceOpen = ref(false);
@@ -172,6 +179,7 @@ const horizonId = ref<number | null>(null);
 const handle = ref<string | null>(null);
 const idSearchable = ref(false);
 const updatePushOn = ref(localStorage.getItem('hz:update-push') !== '0');
+const hapticsOn = ref(localStorage.getItem('hz:haptics') !== '0');
 const myTitle = computed(() => titleOf(session.user?.id ?? ''));
 const ME_KEY = 'hz:me:profile';
 interface CachedMe {
@@ -250,6 +258,7 @@ function onPick(e: Event): void {
 }
 function onCropFailed(): void { closeCrop(); void showToast('这张图片格式不支持'); }
 async function onCropped(blob: Blob): Promise<void> {
+  void impact('light');
     uploading.value = true;
     try {
         const url = await uploadUserAvatar(blob);
@@ -284,7 +293,7 @@ async function copyId(): Promise<void> {
 async function openRename(): Promise<void> {
     const alert = await alertController.create({
         header: '修改用户名',
-        message: '每天只能改一次（UTC+8 0 点重置）；支持汉字、假名和字母',
+        message: '每日零时(UTC+8)可修改一次',
         inputs: [{ name: 'name', type: 'text', value: session.username, placeholder: '新的用户名' }],
         buttons: [
             { text: '取消', role: 'cancel' },
@@ -312,6 +321,7 @@ async function doRename(raw: string): Promise<void> {
     void showToast('用户名已更新');
 }
 async function onToggle(ev: CustomEvent): Promise<void> {
+  void tap();
     const on = !!(ev.detail as {
         checked?: boolean;
     }).checked;
@@ -322,6 +332,7 @@ async function onToggle(ev: CustomEvent): Promise<void> {
         void showToast('系统没有允许 Horizon 发通知，请到手机「设置 → 应用 → Horizon → 通知」里打开', 3500);
 }
 async function onToggleIdSearch(ev: CustomEvent): Promise<void> {
+  void tap();
     const on = !!(ev.detail as {
         checked?: boolean;
     }).checked;
@@ -336,6 +347,13 @@ async function onToggleIdSearch(ev: CustomEvent): Promise<void> {
     idSearchable.value = on;
     void showToast(on ? '已开启：别人可以用 ID 搜到你' : '已关闭：别人搜不到你的 ID');
 }
+function onToggleHaptics(ev: CustomEvent): void {
+  hapticsOn.value = !!(ev.detail as { checked: boolean }).checked;
+  localStorage.setItem('hz:haptics', hapticsOn.value ? '1' : '0');
+  if (hapticsOn.value) void impact('light');
+  void showToast(hapticsOn.value ? '已开启震动反馈' : '已关闭震动反馈');
+}
+
 function onToggleUpdatePush(ev: CustomEvent): void {
     updatePushOn.value = !!(ev.detail as {
         checked: boolean;
@@ -343,7 +361,10 @@ function onToggleUpdatePush(ev: CustomEvent): void {
     localStorage.setItem('hz:update-push', updatePushOn.value ? '1' : '0');
     void showToast(updatePushOn.value ? '已开启更新推送' : '已关闭更新推送');
 }
-function onLogout(): void { void logout(); }
+function onLogout(): void {
+  void warn();
+  void logout();
+}
 async function resetPassword(): Promise<void> {
     const email = session.user?.email;
     if (!email) {
@@ -470,7 +491,7 @@ async function doDeleteAccount(code: string): Promise<void> {
 .ttl { padding: 1px 7px; border-radius: 8px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,.18); line-height: 1.6; }
 
 .acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 18px; }
-.acts button {
+.acts button.tap-soft {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
   padding: 14px 6px; border: 0; border-radius: 18px;
   background: var(--md-surface-container); color: var(--md-on-surface); font-size: 13px;

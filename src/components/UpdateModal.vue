@@ -18,8 +18,8 @@
         </div>
 
         <div class="btns">
-          <button type="button" class="later" @click="emit('close')">稍后提醒</button>
-          <button type="button" class="go" @click="go">前往更新</button>
+          <button type="button" class="later tap-soft" @click="emit('close')">稍后提醒</button>
+          <button type="button" class="go tap" @click="go">前往更新</button>
         </div>
       </div>
     </div>
@@ -28,6 +28,7 @@
 
 <script setup lang="ts">import { computed } from 'vue';
 import type { ReleaseInfo } from '@/services/updates';
+import { impact } from '@/lib/tactile';
 import { openRelease } from '@/services/updates';
 import { useBackToClose } from '@/services/backButton';
 const props = defineProps<{

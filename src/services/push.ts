@@ -11,6 +11,9 @@ let listenersInstalled = false;
 let registering = false;
 export const isRemotePushRegistered = (): boolean => remoteRegistered;
 export const currentPushToken = (): string | null => pushToken;
+export function installPushListeners(): void {
+    installListeners();
+}
 function installListeners(): void {
     if (listenersInstalled)
         return;

@@ -137,7 +137,7 @@
 
       <div class="composer glass">
 
-        <button class="cbtn" :class="{ open: drawerOpen }" type="button" aria-label="更多功能" @click="drawerOpen = !drawerOpen">
+        <button class="cbtn tap" :class="{ open: drawerOpen }" type="button" aria-label="更多功能" @click="drawerOpen = !drawerOpen">
           <ion-icon :icon="addCircleOutline" />
         </button>
         <input ref="imgEl" type="file" accept="image/*" hidden @change="onImagePick" />
@@ -158,7 +158,7 @@
 
         
         <button
-          class="cbtn"
+          class="cbtn tap"
           :class="{ rec: recording }"
           type="button"
           :aria-label="recording ? '停止并发送语音' : '录语音'"
@@ -168,7 +168,7 @@
           <ion-icon :icon="recording ? stopCircle : micOutline" />
         </button>
 
-          <ion-button class="send" :class="{ active: (text ?? '').trim().length > 0 }" :disabled="sending || !(text ?? '').trim()" aria-label="发送" @click="send">
+          <ion-button class="send tap" :class="{ active: (text ?? '').trim().length > 0 }" :disabled="sending || !(text ?? '').trim()" aria-label="发送" @click="send">
             <ion-icon slot="icon-only" :icon="sendIcon" />
           </ion-button>
       </div>
@@ -217,6 +217,7 @@ import { leaveChat } from '@/services/navigation';
 import type { MessageRow } from '@/types/database';
 import { canMessage, chats, chatTitle, getChat, loadChats, markRead, touchChat } from '@/stores/chats';
 import { friendlySendError } from '@/lib/errors';
+import { impact, longPress, success, tap } from '@/lib/tactile';
 import { nameOf, avatarOf } from '@/stores/directory';
 import { myId } from '@/stores/session';
 import { ensureTitles, titleOf, titleStyle, nameStyle } from '@/stores/titles';
@@ -454,6 +455,7 @@ function fitTextarea(): void {
 }
 watch(text, () => void nextTick(fitTextarea));
 async function send(): Promise<void> {
+  void impact('light');
     const body = (text.value ?? '').trim();
     const uid = myId();
     if (!body || sending.value || !uid || !chat.value)
@@ -580,6 +582,7 @@ async function onImagePick(e: Event): Promise<void> {
     }
 }
 async function toggleRecord(): Promise<void> {
+  void impact('medium');
     if (recording.value) {
         recorder?.stop();
         return;
@@ -726,7 +729,7 @@ function onContext(m: MessageRow): void {
 }
 async function openMsgMenu(m: MessageRow): Promise<void> {
     lastMenuAt = Date.now();
-    navigator.vibrate?.(12);
+    void longPress();
     const canRecall = m.sender_id === myId()
         && !m.recalled_at
         && Date.now() - Date.parse(m.created_at) < 60 * 60 * 1000;

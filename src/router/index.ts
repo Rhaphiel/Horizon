@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
-import { session } from '@/stores/session';
+import { session, whenAuthReady } from '@/stores/session';
 const routes: Array<RouteRecordRaw> = [
     { path: '/', redirect: '/tabs/chats' },
     { path: '/login', component: () => import('@/views/LoginPage.vue') },
@@ -22,7 +22,8 @@ const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes,
 });
-router.beforeEach(to => {
+router.beforeEach(async to => {
+    await whenAuthReady();
     const needsAuth = to.matched.some(r => r.meta.requiresAuth);
     if (needsAuth && !session.user)
         return '/login';

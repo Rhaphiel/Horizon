@@ -33,13 +33,13 @@
           <button type="button" @click="backToChat">
             <ion-icon class="ico" :icon="chatbubbleEllipsesOutline" /><span>消息</span>
           </button>
-          <button type="button" :disabled="muteBusy" @click="toggleMute">
+          <button type="button" class="tap-soft" :disabled="muteBusy" @click="toggleMute">
             <ion-icon class="ico" :icon="muted ? notificationsOffOutline : notificationsOutline" /><span>{{ muted ? '已静音' : '静音' }}</span>
           </button>
           <button type="button" @click="searchChat">
             <ion-icon class="ico" :icon="searchOutline" /><span>查找记录</span>
           </button>
-          <button type="button" class="danger" @click="leave">
+          <button type="button" class="danger tap-soft" @click="leave">
             <ion-icon class="ico" :icon="exitOutline" /><span>退出</span>
           </button>
         </div>
@@ -73,7 +73,7 @@
           <div v-if="images.length" class="grid">
             <MediaThumb v-for="(m, i) in images" :key="m.id" :path="m.media_path" @open="openViewer(i)" />
           </div>
-          <p v-else class="hint">{{ tabNote || '最近 24 小时没有图片。图片发出 24 小时后会自动清理，所以这里只显示最近一天的。' }}</p>
+          <p v-else class="hint">{{ tabNote || '仅保存并显示最近 24 小时内发送的内容' }}</p>
         </template>
         <template v-else>
           <div v-if="links.length" class="links">

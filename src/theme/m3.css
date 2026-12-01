@@ -178,3 +178,48 @@ ion-modal::part(backdrop) {
   -webkit-backdrop-filter: blur(10px) saturate(120%);
   background: rgba(0, 0, 0, .38);
 }
+
+/* 即时物理反馈：按压缩放 + 触点涟漪 */
+.tap, .tap-soft, .ripple {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.tap {
+  transition: transform .12s cubic-bezier(.2, .8, .25, 1), filter .12s ease;
+  will-change: transform;
+}
+.tap:active { transform: scale(.955); filter: brightness(.94); }
+
+.tap-soft {
+  transition: transform .14s cubic-bezier(.2, .8, .25, 1), background-color .14s ease;
+}
+.tap-soft:active { transform: scale(.988); }
+
+.ripple { position: relative; overflow: hidden; }
+.ripple::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 70%);
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+}
+.ripple:active::after { animation: hz-ripple .45s ease-out; }
+@keyframes hz-ripple {
+  0% { opacity: .55; transform: scale(0); }
+  100% { opacity: 0; transform: scale(16); }
+}
+
+/* 气泡按下去有轻微“压陷” */
+.bubble:active { transform: scale(.985); transition: transform .1s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tap:active, .tap-soft:active, .bubble:active { transform: none; }
+  .ripple:active::after { animation: none; }
+}

@@ -14,7 +14,7 @@
       >
         <div class="pill" ref="pillRef" aria-hidden="true"></div>
 
-        <ion-tab-button tab="chats" href="/tabs/chats">
+        <ion-tab-button tab="chats" href="/tabs/chats" class="tap-soft">
           <span class="ind">
             <ion-icon class="off" :icon="chatbubblesOutline" />
             <ion-icon class="on" :icon="chatbubbles" />
@@ -23,7 +23,7 @@
           </span>
         </ion-tab-button>
 
-        <ion-tab-button tab="friends" href="/tabs/friends">
+        <ion-tab-button tab="friends" href="/tabs/friends" class="tap-soft">
           <span class="ind">
             <ion-icon class="off" :icon="peopleOutline" />
             <ion-icon class="on" :icon="people" />
@@ -32,7 +32,7 @@
           </span>
         </ion-tab-button>
 
-        <ion-tab-button tab="me" href="/tabs/me">
+        <ion-tab-button tab="me" href="/tabs/me" class="tap-soft">
           <span class="ind">
             <ion-icon class="off" :icon="personCircleOutline" />
             <ion-icon class="on" :icon="personCircle" />
@@ -50,6 +50,7 @@ import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonLabel, I
 import { chatbubbles, chatbubblesOutline, people, peopleOutline, personCircle, personCircleOutline } from 'ionicons/icons';
 import { totalUnread } from '@/stores/chats';
 import { friendState } from '@/stores/friends';
+import { impact } from '@/lib/tactile';
 const route = useRoute();
 const router = useRouter();
 const barRef = ref<unknown>(null);
@@ -185,6 +186,7 @@ function onBarUp(e: PointerEvent): void {
     const nearEnough = bestDist <= SNAP_PX;
     if (best !== activeIndex() && nearEnough) {
         suppressClickUntil = Date.now() + 500;
+        void impact('light');
         movePillTo(best, true);
         window.setTimeout(() => { void router.replace(PATHS[best]); }, 120);
     }
